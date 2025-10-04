@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Quizz Histoire</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:system-ui;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);margin:0;padding:20px;display:flex;justify-content:center;align-items:center;min-height:100vh}
+  #app{background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:400px;width:100%;padding:25px;text-align:center}
+  h1{margin-top:0;color:#764ba2}
+  .theme-btn{background:#667eea;color:#fff;border:none;padding:12px;border-radius:8px;font-size:1em;margin:8px 0;width:100%}
+  .theme-btn:active{transform:scale(.98)}
+  #timer{margin-bottom:10px;font-weight:700;color:#ff4757}
+  .answers button{display:block;width:100%;margin:8px 0;padding:10px;border:none;border-radius:8px;background:#f1f2f6;font-size:1em}
+  .correct{background:#2ed573!important;color:#fff}
+  .wrong{background:#ff4757!important;color:#fff}
+  #next-btn{margin-top:15px;padding:10px 20px;border:none;border-radius:8px;background:#764ba2;color:#fff;font-size:1em}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <h1>Quizz Histoire</h1>
+  <div id="menu">
+    <button class="theme-btn" onclick="start('antiquite')">Antiquité</button>
+    <button class="theme-btn" onclick="start('moyenage')">Moyen Âge</button>
+    <button class="theme-btn" onclick="start('moderne')">Époque moderne</button>
+  </div>
+  <div id="quiz" style="display:none">
+    <div id="timer">Temps : <span id="time">15</span> s</div>
+    <div id="q"></div>
+    <div id="ans"></div>
+    <button id="nxt" style="display:none" onclick="nxt()">Suivant</button>
+    <div id="res"></div>
+  </div>
+</div>
+
+<script>
+const data={
+  antiquite:[
+    {q:"Quel empire a bâti les pyramides ?",o:["Romain","Perse","Égyptien","Babylonien"],a:2},
+    {q:"Qui fut le premier empereur de Rome ?",o:["Auguste","Néron","César","Marc Aurèle"],a:0}
+  ],
+  moyenage:[
+    {q:"En quelle année eut lieu la bataille de Hastings ?",o:["1066","1215","1346","1415"],a:0},
+    {q:"Quel roi de France fut canonisé ?",o:["Louis IX","Philippe Auguste","Charlemagne","Charles VII"],a:0}
+  ],
+  moderne:[
+    {q:"Quelle année marque la Révolution française ?",o:["1789","1799","1804","1815"],a:0},
+    {q:"Quel traité termina la 1re GM ?",o:["Tordesillas","Versailles","Maastricht","Westphalie"],a:1}
+  ]
+};
+let th=[],cur=0,scr=0,tmr;
+function start(t){
+  th=[...data[t]];cur=0;scr=0;
+  document.getElementById("menu").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  load();
+}
+function load(){
+  clearInterval(tmr);
+  let c=15;
+  document.getElementById("time").textContent=c;
+  tmr=setInterval(()=>{
+    c--;document.getElementById("time").textContent=c;
+    if(c<=0){clearInterval(tmr);check(-1);}
+  },1000);
+  const q=th[cur];
+  document.getElementById("q").textContent=q.q;
+  const a=document.getElementById("ans");a.innerHTML="";
+  q.o.forEach((x,i)=>{
+    const b=document.createElement("button");b.textContent=x;
+    b.onclick=()=>check(i);a.appendChild(b);
+  });
+  document.getElementById("nxt").style.display="none";
+}
+function check(i){
+  clearInterval(tmr);
+  const q=th[cur],bt=document.querySelectorAll("#ans button");
+  bt.forEach((b,idx)=>{
+    b.disabled=true;
+    if(idx===q.a)b.classList.add("correct");
+    else if(idx===i)b.classList.add("wrong");
+  });
+  if(i===q.a)scr++;
+  document.getElementById("nxt").style.display="inline-block";
+}
+function nxt(){
+  cur++;
+  if(cur<th.length)load();
+  else{
+    document.getElementById("q").textContent="Fin !
